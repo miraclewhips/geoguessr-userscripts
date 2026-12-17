@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GeoGuessr Results Select All Players
 // @description  Selects all players on the results screen
-// @version      1.4
+// @version      1.5
 // @author       miraclewhips
 // @match        *://*.geoguessr.com/*
 // @icon         https://www.google.com/s2/favicons?domain=geoguessr.com
@@ -36,12 +36,11 @@ function select(enable) {
 	const table = document.getElementById('mwrsap');
 	if(!table) return;
 
-	const rows = table.querySelectorAll('div[class^="coordinate-results_row__"],'
-										+'div[class*="draggable-coordinate-results_leftCol"] > div[class^="draggable-coordinate-results_rowItem__"]');
-	if(rows.length === 0) return;
+	const rows = table.querySelectorAll(':scope > div[class*="_row"]');
+	if(rows.length < 2) return;
 
-	for(let i = 0; i < rows.length; i++) {
-		if(rows[i].className.includes('coordinate-results_selected__') === enable) continue;
+	for(let i = 1; i < rows.length; i++) {
+		if(rows[i].className.includes('_selected') === enable) continue;
 		rows[i].click();
 	}
 }
@@ -59,14 +58,11 @@ function init() {
 		const path = window.location.pathname;
 		if(!path.includes('/results/')) return;
 
-		const table = document.querySelector('div[class^="coordinate-results_table__"],'
-											 +'div[class^="draggable-coordinate-results_table__"]');
+		const table = document.querySelector('div[class^="_switch"] + div[class^="_table"]');
 		if(!table || table.id === 'mwrsap') return;
-
 		table.id = 'mwrsap';
 
-		const cell = table.querySelector('div[class*="coordinate-results_headerRow"] > div:first-child,'
-										 + 'div[class*="draggable-coordinate-results_leftCol"] > div:first-child');
+		const cell = table.querySelector(':scope > div[class*="_headerRow"] > div');
 		if(!cell) return;
 
 		const btnOuter = document.createElement('div');
@@ -88,10 +84,10 @@ function init() {
 
 	if(document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', () => {
-			observer.observe(document.querySelector('#__next'), { subtree: true, childList: true });
+			observer.observe(document.body, { subtree: true, childList: true });
 		});
 	}else{
-		observer.observe(document.querySelector('#__next'), { subtree: true, childList: true });
+		observer.observe(document.body, { subtree: true, childList: true });
 	}
 }
 
