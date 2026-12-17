@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GeoGuessr Results Select All Players
 // @description  Selects all players on the results screen
-// @version      1.5
+// @version      1.6
 // @author       miraclewhips
 // @match        *://*.geoguessr.com/*
 // @icon         https://www.google.com/s2/favicons?domain=geoguessr.com
@@ -36,10 +36,13 @@ function select(enable) {
 	const table = document.getElementById('mwrsap');
 	if(!table) return;
 
-	const rows = table.querySelectorAll(':scope > div[class*="_row"]');
-	if(rows.length < 2) return;
+	const rows1 = table.querySelectorAll(':scope > div[class*="_row"]');
+	const rows = rows1.length > 0 ? rows1 : table.querySelectorAll(':scope > div[class^="_leftCol"] > div[class^="_rowItem"]');
+	const start = rows1.length > 0 ? 1 : 0;
 
-	for(let i = 1; i < rows.length; i++) {
+	if(rows.length <= start) return;
+
+	for(let i = start; i < rows.length; i++) {
 		if(rows[i].className.includes('_selected') === enable) continue;
 		rows[i].click();
 	}
@@ -62,7 +65,7 @@ function init() {
 		if(!table || table.id === 'mwrsap') return;
 		table.id = 'mwrsap';
 
-		const cell = table.querySelector(':scope > div[class*="_headerRow"] > div');
+		const cell = table.querySelector(':scope > div[class*="_headerRow"] > div') || table.querySelector(':scope > div[class^="_leftCol"] > div[class^="_row"]');
 		if(!cell) return;
 
 		const btnOuter = document.createElement('div');
